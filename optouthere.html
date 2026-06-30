@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Unsubscribe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 60px auto; padding: 20px; }
+    input, button { padding: 12px; font-size: 16px; width: 100%; margin-top: 10px; }
+    button { cursor: pointer; }
+    #msg { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Unsubscribe</h2>
+  <p>Confirm your email to unsubscribe.</p>
+
+  <input id="email" type="email" placeholder="your@email.com" />
+  <button onclick="unsubscribe()">Confirm Unsubscribe</button>
+
+  <div id="msg"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const emailFromUrl = params.get("email");
+
+    if (emailFromUrl) {
+      document.getElementById("email").value = emailFromUrl;
+    }
+
+    async function unsubscribe() {
+      const email = document.getElementById("email").value.trim();
+      const msg = document.getElementById("msg");
+
+      if (!email) {
+        msg.textContent = "Please enter your email.";
+        return;
+      }
+
+      msg.textContent = "Processing...";
+
+      const res = await fetch("/api/unsubscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        msg.textContent = "You have been unsubscribed successfully.";
+      } else {
+        msg.textContent = data.error || "Something went wrong.";
+      }
+    }
+  </script>
+</body>
+</html>
